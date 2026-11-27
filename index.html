@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compra Inteligente – Planejador de Mercado Familiar</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f4;--card:#fff;--tx:#1d2a24;--mut:#5d6b64;--ac:#1f7a4d;--ac2:#e8f3ec;--bd:#dfe5e0;--warn:#b45309;--bad:#b42318;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mut:#9fb0a6;--ac:#4cc38a;--ac2:#22352b;--bd:#2e3b33;--warn:#f5b455;--bad:#ff8b80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--card:#1d2621;--tx:#e8efe9;--mut:#9fb0a6;--ac:#4cc38a;--ac2:#22352b;--bd:#2e3b33;--warn:#f5b455;--bad:#ff8b80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .6em}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;background:var(--ac);color:#fff}
+button.sec{background:var(--ac2);color:var(--ac)}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:8px}.row>div{flex:1;min-width:110px}
+.hint{font-size:.82rem;color:var(--mut)}
+.big{font-size:1.7rem;font-weight:700;color:var(--ac)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--ac2);border-radius:10px;padding:10px}.kpi small{color:var(--mut);display:block}
+.bar{height:14px;background:var(--bd);border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td input{width:84px;padding:5px}
+.tag{font-size:.72rem;padding:2px 7px;border-radius:99px;background:var(--ac2);color:var(--ac)}
+.warn{color:var(--warn)}.bad{color:var(--bad)}
+a{color:var(--ac)}.links a{display:block;padding:9px 0;border-bottom:1px solid var(--bd);text-decoration:none}
+.links small{display:block;color:var(--mut)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+@media print{button,.noprint{display:none}}
+</style></head><body><main>
+<h1>🛒 Compra Inteligente</h1>
+<p class="sub">Informe sua família, veja uma sugestão de compra mensal e encontre onde comprar mais barato. Gratuito, sem cadastro; nada sai do seu aparelho.</p>
+
+<section class="card"><h2>1. Sua família</h2>
+<div id="members"></div>
+<button class="sec" onclick="addM()">+ Adicionar pessoa</button>
+<div class="grid" style="margin-top:14px">
+<div><label>Renda mensal total da família (R$)</label><input id="inc" type="number" min="0" value="4500"></div>
+<div><label>Vale-alimentação / mês (R$)</label><input id="va" type="number" min="0" value="0"></div>
+<div><label>Vale-refeição / mês (R$)</label><input id="vr" type="number" min="0" value="0"></div>
+<div><label>Salário mínimo vigente (R$)</label><input id="sm" type="number" min="1" value="1621"><div class="hint">Confira o valor atual no site do Governo Federal.</div></div>
+<div><label>Classe social</label><select id="cls"><option value="auto">Calcular automaticamente</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+<div><label>Hábito alimentar</label><select id="hab"><option value="1">Cozinho quase sempre em casa</option><option value="0.85" selected>Misto (casa e fora)</option><option value="0.7">Como fora com frequência</option></select></div>
+<div><label>CEP</label><input id="cep" value="13712-114" inputmode="numeric" maxlength="9"></div><div><label>Cidade / bairro (opcional)</label><input id="city" value="São Sebastião da Grama, SP" placeholder="Ex.: sua cidade, UF"></div>
+<div><label>Raio de busca (km)</label><input id="rad" type="number" min="1" max="200" value="40"></div>
+</div>
+<p style="margin-top:14px"><button onclick="calc()">Gerar plano do mês</button></p>
+</section>
+
+<div id="out" hidden>
+<section class="card"><h2>2. Diagnóstico</h2><div id="diag"></div></section>
+<section class="card"><h2>3. Lista de compra sugerida</h2>
+<p class="hint">Os preços são <b>referências aproximadas</b>. Troque pelos preços reais que você encontrar e o total é recalculado.</p>
+<div class="tw"><table id="tbl"></table></div>
+<p class="big" id="tot"></p><div id="cmp"></div>
+<p class="noprint"><button class="sec" onclick="window.print()">Imprimir / salvar PDF</button></p></section>
+<section class="card"><h2>4. Compensa viajar? Compare com o custo do deslocamento</h2><p class="hint">Digite o total da <b>mesma lista</b> em cada lugar. Se deixar em branco, o app usa o total da tabela acima.</p><div class="grid"><div><label>Preço do combustível (R$/L)</label><input id="fuel" type="number" step="0.01" value="6.2"><div class="hint">Confira no posto.</div></div><div><label>Consumo do carro (km/L)</label><input id="kml" type="number" step="0.1" value="10"></div><div><label>Desgaste do carro (R$/km)</label><input id="wear" type="number" step="0.01" value="0.25"><div class="hint">Pneus, óleo, revisões.</div></div></div><div class="tw"><table><tr><th>Local</th><th>Total da lista (R$)</th><th>Km ida + volta</th><th>Frete/extras (R$)</th></tr><tr><td><input id="n0" value="Mercado da minha cidade" style="width:170px"></td><td><input id="p0" type="number"></td><td><input id="k0" type="number" value="4"></td><td><input id="e0" type="number" value="0"></td></tr><tr><td><input id="n1" value="Atacarejo em cidade vizinha" style="width:170px"></td><td><input id="p1" type="number"></td><td><input id="k1" type="number" value="60"></td><td><input id="e1" type="number" value="0"></td></tr><tr><td><input id="n2" value="Mercado Livre (entrega)" style="width:170px"></td><td><input id="p2" type="number"></td><td><input id="k2" type="number" value="0"></td><td><input id="e2" type="number" value="0"></td></tr></table></div><p><button onclick="trip()">Comparar custo real</button></p><div id="tripOut"></div></section>
+<section class="card"><h2>5. Onde achar preços perto de você</h2><div class="links" id="links"></div>
+<details><summary>Por que o app não busca preços sozinho?</summary><p class="hint">Para ser 100% gratuito e privado, o app não usa servidor. Navegadores bloqueiam a leitura direta de sites de mercados, e as APIs de preço costumam ser pagas. Por isso ele monta buscas prontas nas fontes confiáveis abaixo, e você registra os preços na tabela.</p></details></section>
+<section class="card"><h2>6. De onde vêm os números</h2>
+<ul class="hint">
+<li><b>Quantidades:</b> baseadas na Ração Essencial Mínima (Decreto-Lei 399/1938), usada pelo DIEESE na Cesta Básica, ajustadas por faixa etária (criança de 0–2 anos ≈ 30% de um adulto; 3–8 ≈ 50%; 9–13 ≈ 75%; 60+ ≈ 85%).</li>
+<li><b>Classes:</b> critério por faixas de salários mínimos usado pelo IBGE: E até 2 SM; D de 2 a 4; C de 4 a 10; B de 10 a 20; A acima de 20.</li>
+<li><b>Orçamento de alimentação:</b> a POF/IBGE 2017–2018 mostra que as famílias gastam em média cerca de 17% do orçamento com alimentação, e a parcela é maior nas rendas menores. Usamos 27% (E), 23% (D), 18% (C), 13% (B) e 9% (A) como referência aproximada.</li>
+<li><b>Preços de referência:</b> estimativas gerais, não são preços de um mercado específico. Sempre confirme nas fontes acima.</li></ul>
+<p class="hint">Este app é educativo e não substitui orientação financeira profissional.</p></section>
+</div></main>
+<script>
+const ITEMS=[
+["Arroz","kg",3,5.5,"Alimentos",1],["Feijão","kg",4.5,8,"Alimentos",1],["Carne bovina","kg",4,38,"Proteínas",1],["Frango","kg",3,14,"Proteínas",1],["Ovos","dúzia",2,12,"Proteínas",1],
+["Leite","L",7.5,5,"Laticínios",1],["Manteiga/margarina","kg",0.75,25,"Laticínios",1],["Pão","kg",4,17,"Alimentos",1],["Macarrão","kg",1.5,7,"Alimentos",1],["Farinha de trigo/mandioca","kg",1.5,6,"Alimentos",1],
+["Café","kg",0.6,40,"Alimentos",1],["Açúcar","kg",3,4.5,"Alimentos",1],["Óleo de soja","L",0.75,8,"Alimentos",1],["Batata","kg",6,6,"Hortifrúti",1],["Tomate","kg",4,8,"Hortifrúti",1],
+["Legumes e verduras","kg",5,7,"Hortifrúti",1],["Banana","kg",6,6,"Hortifrúti",1],["Outras frutas","kg",4,8,"Hortifrúti",1],
+["Sabonete","un",3,2.5,"Higiene pessoal",0],["Shampoo","un",0.5,14,"Higiene pessoal",0],["Creme dental","un",1,5,"Higiene pessoal",0],["Papel higiênico","rolo",12,2,"Higiene pessoal",0],["Desodorante","un",0.5,12,"Higiene pessoal",0],
+["Sabão em pó","kg",2,12,"Limpeza (família)",0,1],["Detergente","un",3,2.5,"Limpeza (família)",0,1],["Desinfetante","un",2,6,"Limpeza (família)",0,1]];
+const SHARE={E:.27,D:.23,C:.18,B:.13,A:.09};
+let mem=[{a:38},{a:35},{a:8}];let rows=[];
+const f=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function fac(a){return a<3?.3:a<9?.5:a<14?.75:a<60?1:.85}
+function drawM(){document.getElementById("members").innerHTML=mem.map((m,i)=>`<div class="row"><div><label>Pessoa ${i+1} – idade (anos)</label><input type="number" min="0" max="110" value="${m.a}" onchange="mem[${i}].a=+this.value"></div><button class="sec" onclick="mem.splice(${i},1);drawM()" ${mem.length<2?"disabled":""}>Remover</button></div>`).join("")}
+function addM(){mem.push({a:30});drawM()}
+function trip(){
+ const v=id=>+document.getElementById(id).value||0;
+ const lt=rows.reduce((s,r)=>s+r.q*r.p,0),fuel=v('fuel'),kml=v('kml')||1,wear=v('wear');
+ const R=[0,1,2].map(i=>{const base=v('p'+i)||lt,km=v('k'+i),ex=v('e'+i);const desl=km*(fuel/kml+wear);return {n:document.getElementById('n'+i).value||('Local '+(i+1)),base,desl,ex,tot:base+desl+ex,km}}).sort((a,b)=>a.tot-b.tot);
+ const best=R[0];
+ document.getElementById('tripOut').innerHTML='<div class="tw"><table><tr><th>#</th><th>Local</th><th>Lista</th><th>Deslocamento</th><th>Extras</th><th>Custo real</th><th>Diferença</th></tr>'+R.map((r,i)=>`<tr><td>${i+1}</td><td>${r.n}</td><td>${f(r.base)}</td><td>${f(r.desl)}</td><td>${f(r.ex)}</td><td><b>${f(r.tot)}</b></td><td>${i?'+'+f(r.tot-best.tot):'<span class="tag">melhor</span>'}</td></tr>`).join('')+'</table></div><p>Melhor opção: <b>'+best.n+'</b>, custo real de '+f(best.tot)+'.</p><p class="hint">Custo real = lista + (km × (combustível ÷ consumo + desgaste)) + frete/extras. Não inclui o seu tempo. Se a economia for pequena, a opção mais perto costuma valer mais a pena.</p>';
+}
+function calc(){
+ const g=id=>+document.getElementById(id).value||0;
+ const inc=g("inc"),va=g("va"),vr=g("vr"),sm=g("sm")||1,hab=+document.getElementById("hab").value;
+ const gross=inc+va+vr;const nsm=gross/sm;
+ let cls=document.getElementById("cls").value;
+ if(cls==="auto")cls=nsm<=2?"E":nsm<=4?"D":nsm<=10?"C":nsm<=20?"B":"A";
+ const eq=mem.reduce((s,m)=>s+fac(m.a),0);
+ rows=ITEMS.map(it=>({n:it[0],u:it[1],q:it[6]?it[2]*Math.min(1+eq/6,2)*(hab<1?1:1):+(it[2]*eq*(it[5]?hab:1)).toFixed(1),p:it[3],c:it[4],va:it[5]}));
+ const bud=gross*SHARE[cls];
+ document.getElementById("out").hidden=false;
+ const tag=`<span class="tag">Classe ${cls}</span>`;
+ document.getElementById("diag").innerHTML=`<div class="kpis"><div class="kpi"><small>Renda total com benefícios</small><b>${f(gross)}</b></div><div class="kpi"><small>Equivale a</small><b>${nsm.toFixed(1)} salários mín.</b></div><div class="kpi"><small>Perfil</small><b>${tag}</b></div><div class="kpi"><small>Pessoas (equiv. adulto)</small><b>${eq.toFixed(1)}</b></div><div class="kpi"><small>Referência p/ alimentação</small><b>${f(bud)}</b></div></div>
+ <p class="hint">Como usar os benefícios: o <b>vale-alimentação</b> (${f(va)}) serve para o mercado, e o <b>vale-refeição</b> (${f(vr)}) para refeições fora e restaurantes por quilo. Se você cozinha mais em casa, vale checar se o seu cartão de refeição aceita compras em mercado, pois muitos não aceitam.</p>`;
+ window._bud=bud;window._va=va;window._vr=vr;window._hab=hab;draw();
+ const P=(document.getElementById("cep").value+" "+document.getElementById("city").value).trim();const c=encodeURIComponent(P);const r=g("rad")||40;
+ const L=[["Mercado Livre Supermercado","Itens não perecíveis, higiene e limpeza com entrega. Informe o CEP "+document.getElementById("cep").value+" no site para ver prazo e frete. Veja a análise abaixo.","https://www.mercadolivre.com.br/supermercado/market"],["Supermercados no mapa","Abra o Google Maps e filtre por distância (≈"+r+" km)","https://www.google.com/maps/search/supermercados+atacarejo+"+c],
+ ["Encartes e ofertas da semana","Folhetos digitais das redes da sua região","https://www.google.com/search?q="+encodeURIComponent("encarte supermercado ofertas "+P)],
+ ["Menor Preço (notas fiscais) – Governo do Estado","Alguns estados têm bases oficiais baseadas em notas fiscais (ex.: Nota Paraná, Menor Preço Brasil/Sefaz-AL). Busque o do seu estado.","https://www.google.com/search?q="+encodeURIComponent("consulta menor preço nota fiscal produtos "+(P||"estado"))],
+ ["Pesquisa de preços do Procon","Procons estaduais/municipais publicam comparativos de preços","https://www.google.com/search?q="+encodeURIComponent("pesquisa de preços cesta básica Procon "+P)],
+ ["Cesta Básica DIEESE","Referência oficial de preço da cesta nas capitais","https://www.dieese.org.br/cestabasica/"],
+ ["Instagram/Facebook dos mercados","Muitos mercados postam ofertas diárias de hortifrúti e carnes","https://www.google.com/search?q="+encodeURIComponent("supermercado ofertas instagram "+P)]];
+ document.getElementById("links").innerHTML=L.map(x=>`<a href="${x[2]}" target="_blank" rel="noopener">${x[0]} ↗<small>${x[1]}</small></a>`).join("")+`<details open><summary>Como analisar o Mercado Livre Supermercado</summary><ul class="hint"><li><b>Compare pelo preço por kg ou litro</b>, não pelo preço da embalagem. Kits e fardos parecem baratos, mas muitas vezes não são.</li><li><b>Some o frete.</b> Em itens marcados como <i>Full Super</i>, o frete grátis costuma depender de um valor mínimo de compra (o site indicou R$ 199 quando consultei; confirme, pois muda). Agrupar a lista do mês em um carrinho tende a compensar.</li><li><b>Vantagem:</b> bom para itens de estoque (arroz, óleo, café, papel higiênico, higiene e limpeza), com cupons e desconto no Pix.</li><li><b>Limitação:</b> carnes, hortifrúti e itens frescos quase não aparecem fora de regiões com parceiros de mercado. Para esses, compare com mercados físicos e atacarejos perto de você.</li><li><b>Vale-alimentação:</b> pagamentos online nem sempre aceitam o cartão de benefício. Confira antes de fechar a compra.</li><li><b>Atenção:</b> o Mercado Livre é um marketplace, então vários vendedores anunciam o mesmo produto. Veja a reputação do vendedor e a validade dos itens.</li></ul></details><p class="hint">Dica: some os preços de 2 ou 3 mercados e compare o <b>total da lista</b> (não item por item). Confira o custo do deslocamento: economizar R$ 20 e gastar R$ 30 de combustível não compensa.</p>`;
+ document.getElementById("out").scrollIntoView({behavior:"smooth"});
+}
+function draw(){
+ let cat="";const h=['<tr><th>Item</th><th>Qtd/mês</th><th>Preço un. (R$)</th><th>Subtotal</th><th>Mercado Livre</th></tr>'];
+ rows.forEach((r,i)=>{if(r.c!==cat){cat=r.c;h.push(`<tr><td colspan="5"><b>${cat}</b></td></tr>`)}
+ h.push(`<tr><td>${r.n}</td><td>${r.q} ${r.u}</td><td><input type="number" step="0.01" value="${r.p}" onchange="rows[${i}].p=+this.value;draw()"></td><td>${f(r.q*r.p)}</td><td>${r.c==="Hortifrúti"?'<span class="hint">pouco comum</span>':`<a href="https://lista.mercadolivre.com.br/${encodeURIComponent(r.n.toLowerCase().replace(/[\s\/]+/g,'-'))}" target="_blank" rel="noopener">buscar ↗</a>`}</td></tr>`)});
+ document.getElementById("tbl").innerHTML=h.join("");
+ const t=rows.reduce((s,r)=>s+r.q*r.p,0),food=rows.filter(r=>r.va).reduce((s,r)=>s+r.q*r.p,0);
+ document.getElementById("tot").textContent="Total estimado: "+f(t);
+ const b=window._bud,p=Math.min(100,t/b*100);
+ const cls=t>b*1.1?"bad":t>b?"warn":"";
+ document.getElementById("cmp").innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><p class="${cls}">${t<=b?"Cabe":"Passa"} na referência de ${f(b)} (${(t/b*100).toFixed(0)}%). ${t>b?"Dicas: compare atacarejos, priorize hortifrúti da safra e troque cortes de carne.":""}</p><p class="hint">Alimentos (mercado): ${f(food)}. Benefício de vale-alimentação cobre ${window._va?Math.min(100,window._va/food*100).toFixed(0)+"%":"0%"} disso.</p>`}
+drawM();
+</script></body></html>
